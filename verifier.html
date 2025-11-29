@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Credential - BlockCert</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <nav class="navbar animate-fade-in">
+            <a href="index.html" class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+                </svg>
+                BlockCert
+            </a>
+            <div class="nav-links">
+                <a href="admin.html" class="nav-link">Admin</a>
+                <a href="issuer.html" class="nav-link">University</a>
+                <a href="gov-issuer.html" class="nav-link">Government</a>
+                <a href="verifier.html" class="nav-link active">Verification</a>
+                <a href="profile.html" class="nav-link">Profile</a>
+            </div>
+            <button id="connectWalletBtn" class="btn btn-primary">Connect Wallet</button>
+        </nav>
+
+        <main class="animate-fade-in">
+            <div class="text-center mb-4">
+                <h2>Verify Credential</h2>
+                <p>Enter the Certificate ID to verify its authenticity on the blockchain.</p>
+            </div>
+
+            <div class="card" style="max-width: 600px; margin: 0 auto;">
+                <form id="verifyForm" class="mb-4">
+                    <div class="form-group">
+                        <label class="form-label">Certificate ID</label>
+                        <div style="display: flex; gap: 1rem;">
+                            <input type="text" class="form-control" id="certId" placeholder="e.g. CERT-X7Y8Z9" required>
+                            <button type="submit" class="btn btn-primary">Verify</button>
+                        </div>
+                    </div>
+                </form>
+
+                <div id="resultArea" class="hidden">
+                    <div
+                        style="text-align: center; padding: 2rem; border: 2px dashed var(--primary-color); border-radius: 1rem; background: rgba(99, 102, 241, 0.05);">
+                        <div style="font-size: 3rem; margin-bottom: 1rem;">✅</div>
+                        <h3 style="color: #10b981; margin-bottom: 0.5rem;">Verified Authentic</h3>
+                        <p style="font-size: 0.9rem;">This certificate is valid and stored on the blockchain.</p>
+
+                        <div style="text-align: left; margin-top: 2rem; display: grid; gap: 1rem;">
+                            <div
+                                style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+                                <span style="color: var(--text-muted);">Student Name</span>
+                                <span style="font-weight: 600;" id="resName"></span>
+                            </div>
+                            <div
+                                style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+                                <span style="color: var(--text-muted);">Course</span>
+                                <span style="font-weight: 600;" id="resCourse"></span>
+                            </div>
+                            <div
+                                style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+                                <span style="color: var(--text-muted);">Grade/CGPA</span>
+                                <span style="font-weight: 600;" id="resGrade"></span>
+                            </div>
+                            <div
+                                style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+                                <span style="color: var(--text-muted);">Roll Number</span>
+                                <span style="font-weight: 600;" id="resRoll"></span>
+                            </div>
+                            <div
+                                style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+                                <span style="color: var(--text-muted);">Issuer Address</span>
+                                <span style="font-family: monospace; font-size: 0.8rem;" id="resIssuer"></span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span style="color: var(--text-muted);">Date Issued</span>
+                                <span style="font-weight: 600;" id="resDate"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="errorArea" class="hidden" style="text-align: center; padding: 2rem;">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">❌</div>
+                    <h3 style="color: #ef4444; margin-bottom: 0.5rem;">Verification Failed</h3>
+                    <p>No certificate found with this ID. Please check and try again.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="assets/js/main.js"></script>
+    <script>
+        // Verification specific logic
+        const Verifier = {
+            certificates: JSON.parse(localStorage.getItem('certificates') || '[]'),
+
+            init: function () {
+                document.getElementById('verifyForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.verify();
+                });
+            },
+
+            verify: function () {
+                const id = document.getElementById('certId').value.trim();
+                const cert = this.certificates.find(c => c.id === id);
+
+                const resultArea = document.getElementById('resultArea');
+                const errorArea = document.getElementById('errorArea');
+
+                if (cert) {
+                    document.getElementById('resName').textContent = cert.studentName;
+                    document.getElementById('resCourse').textContent = cert.courseName;
+                    document.getElementById('resGrade').textContent = cert.grade;
+                    document.getElementById('resRoll').textContent = cert.rollNo;
+                    document.getElementById('resIssuer').textContent = cert.issuer;
+                    document.getElementById('resDate').textContent = cert.timestamp;
+
+                    resultArea.classList.remove('hidden');
+                    errorArea.classList.add('hidden');
+                } else {
+                    resultArea.classList.add('hidden');
+                    errorArea.classList.remove('hidden');
+                }
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            Verifier.init();
+        });
+    </script>
+</body>
+
+</html>

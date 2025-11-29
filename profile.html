@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - BlockCert</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <nav class="navbar animate-fade-in">
+            <a href="index.html" class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+                </svg>
+                BlockCert <span style="font-size: 0.8rem; opacity: 0.7; font-weight: 400;">| Profile</span>
+            </a>
+            <div class="nav-links">
+                <a href="admin.html" class="nav-link">Admin</a>
+                <a href="issuer.html" class="nav-link">University</a>
+                <a href="gov-issuer.html" class="nav-link">Government</a>
+                <a href="verifier.html" class="nav-link">Verification</a>
+                <a href="profile.html" class="nav-link active">Profile</a>
+                <a href="#" id="logoutBtn" class="nav-link" style="color: #ef4444;">Logout</a>
+            </div>
+            <button id="connectWalletBtn" class="btn btn-primary">Connect Wallet</button>
+        </nav>
+
+        <main class="animate-fade-in">
+            <div class="grid grid-2">
+                <!-- User Details -->
+                <div>
+                    <h2 class="mb-4">My Profile</h2>
+                    <div class="card">
+                        <form id="profileForm">
+                            <div class="form-group">
+                                <label class="form-label">Full Name</label>
+                                <input type="text" class="form-control" id="userName" placeholder="Your Name">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control" id="userEmail" placeholder="name@example.com"
+                                    readonly>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Bio</label>
+                                <textarea class="form-control" id="userBio" rows="3"
+                                    placeholder="Tell us about yourself"></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Save Changes</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- My Documents -->
+                <div>
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                        <h2 style="margin-bottom: 0;">My Documents</h2>
+                        <button id="uploadBtn" class="btn btn-outline" style="font-size: 0.9rem;">+ Upload
+                            Document</button>
+                    </div>
+
+                    <div class="card" style="min-height: 400px;">
+                        <div id="docList" style="display: flex; flex-direction: column; gap: 1rem;">
+                            <!-- List items will be injected here -->
+                            <p class="text-center" style="margin-top: 2rem;">No documents found.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Hidden File Input -->
+    <input type="file" id="fileInput" style="display: none;">
+
+    <script src="assets/js/main.js"></script>
+    <script>
+        // Profile specific logic
+        const Profile = {
+            init: function () {
+                if (!Auth.checkAuth()) return;
+
+                this.loadProfile();
+                this.renderDocuments();
+
+                document.getElementById('profileForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.saveProfile();
+                });
+
+                document.getElementById('uploadBtn').addEventListener('click', () => {
+                    document.getElementById('fileInput').click();
+                });
+
+                document.getElementById('fileInput').addEventListener('change', (e) => {
+                    if (e.target.files.length > 0) {
+                        this.uploadDocument(e.target.files[0]);
+                    }
+                });
+            },
+
+            loadProfile: function () {
+                const user = Auth.getUser();
+                const profile = JSON.parse(localStorage.getItem('userProfile') || '{}');
+
+                document.getElementById('userEmail').value = user.email || '';
+                document.getElementById('userName').value = profile.name || '';
+                document.getElementById('userBio').value = profile.bio || '';
+            },
+
+            saveProfile: function () {
+                const name = document.getElementById('userName').value;
+                const bio = document.getElementById('userBio').value;
+
+                const profile = { name, bio };
+                localStorage.setItem('userProfile', JSON.stringify(profile));
+
+                UI.showNotification('Profile updated successfully!', 'success');
+            },
+
+            uploadDocument: function (file) {
+                // Mock Upload
+                const docs = JSON.parse(localStorage.getItem('userDocuments') || '[]');
+
+                const newDoc = {
+                    id: Date.now(),
+                    name: file.name,
+                    size: (file.size / 1024).toFixed(2) + ' KB',
+                    date: new Date().toLocaleDateString(),
+                    type: file.type
+                };
+
+                docs.unshift(newDoc);
+                localStorage.setItem('userDocuments', JSON.stringify(docs));
+
+                UI.showNotification('Document uploaded successfully!', 'success');
+                this.renderDocuments();
+            },
+
+            renderDocuments: function () {
+                const docs = JSON.parse(localStorage.getItem('userDocuments') || '[]');
+                const list = document.getElementById('docList');
+
+                if (docs.length === 0) {
+                    list.innerHTML = '<p class="text-center" style="margin-top: 2rem;">No documents found.</p>';
+                    return;
+                }
+
+                list.innerHTML = docs.map(doc => `
+                    <div style="background: rgba(255,255,255,0.05); padding: 1rem; border-radius: 0.5rem; display: flex; justify-content: space-between; align-items: center;">
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <div style="font-size: 1.5rem;">📄</div>
+                            <div>
+                                <div style="font-weight: 600; color: white;">${doc.name}</div>
+                                <div style="font-size: 0.8rem; color: var(--text-muted);">${doc.size} • ${doc.date}</div>
+                            </div>
+                        </div>
+                        <button class="btn btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.8rem;" onclick="alert('Viewing ${doc.name}')">View</button>
+                    </div>
+                `).join('');
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            Profile.init();
+        });
+    </script>
+</body>
+
+</html>

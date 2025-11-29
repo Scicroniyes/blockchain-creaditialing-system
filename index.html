@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BlockCert - Decentralized Credential Verification</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <nav class="navbar animate-fade-in">
+            <a href="index.html" class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+                </svg>
+                BlockCert
+            </a>
+            <div class="nav-links">
+                <a href="admin.html" class="nav-link">Admin</a>
+                <a href="issuer.html" class="nav-link">University</a>
+                <a href="gov-issuer.html" class="nav-link">Government</a>
+                <a href="verifier.html" class="nav-link">Verification</a>
+                <a href="profile.html" class="nav-link">Profile</a>
+            </div>
+            <button id="connectWalletBtn" class="btn btn-primary">Connect Wallet</button>
+        </nav>
+
+        <main class="hero">
+            <div class="text-center animate-fade-in" style="margin-top: 4rem;">
+                <h1 style="margin-bottom: 1.5rem;">
+                    The Future of <br>
+                    Credential Verification
+                </h1>
+                <p style="font-size: 1.25rem; max-width: 600px; margin: 0 auto 3rem;">
+                    Secure, transparent, and tamper-proof academic credentials on the blockchain.
+                    Empowering universities and students with decentralized trust.
+                </p>
+                <div class="flex-center" style="gap: 1rem;">
+                    <a href="verifier.html" class="btn btn-primary">Verify Credential</a>
+                    <a href="issuer.html" class="btn btn-outline">Issue Certificate</a>
+                </div>
+            </div>
+
+            <div class="grid grid-2 mt-4 animate-fade-in" style="margin-top: 6rem; animation-delay: 0.2s;">
+                <div class="card">
+                    <div style="font-size: 2rem; margin-bottom: 1rem;">🔒</div>
+                    <h3>Tamper Proof</h3>
+                    <p>Credentials stored on the blockchain are immutable and cannot be altered or forged.</p>
+                </div>
+                <div class="card">
+                    <div style="font-size: 2rem; margin-bottom: 1rem;">🌍</div>
+                    <h3>Global Access</h3>
+                    <p>Verify credentials from anywhere in the world instantly without intermediaries.</p>
+                </div>
+                <div class="card">
+                    <div style="font-size: 2rem; margin-bottom: 1rem;">⚡</div>
+                    <h3>Instant Verification</h3>
+                    <p>Eliminate long wait times for background checks with real-time verification.</p>
+                </div>
+                <div class="card">
+                    <div style="font-size: 2rem; margin-bottom: 1rem;">🛡️</div>
+                    <h3>Privacy Focused</h3>
+                    <p>Students control who sees their data with secure, decentralized identity management.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="assets/js/main.js"></script>
+</body>
+
+</html>
